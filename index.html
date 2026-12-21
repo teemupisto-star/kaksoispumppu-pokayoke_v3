@@ -1,0 +1,930 @@
+Ei valittuja 
+
+Siirry sisältöön
+Gmail ja käyttö näytönlukuohjelmilla
+in:sent 
+
+1/622
+Kaksoispumppu
+
+Teemu Pisto <teemu.pisto@gmail.com>
+13.24 (1 minuutti sitten)
+-> Teemu
+
+<!DOCTYPE html><html lang='fi'><head><style type='text/css'>html,body{padding:4px 8px 4px 8px;font-family:'sans-serif-regular';}h1,h2,h3,h4,h5,h6{font-family:'sans-serif-condensed';}a{color: #388E3C;text-decoration:underline;}img{height:auto;max-width:100%;max-height: 90vh;margin:auto;}html,body{color:#ffffff;background-color:#303030;}a:visited{color:#dddddd;}blockquote{color:#cccccc;}</style><style>video, img { max-width: 100%; } pre { max-width: 100%; overflow: auto; } table, th, td {  border: 1px solid white; border-collapse: collapse; border-spacing: 0; padding: 6px; } .floatl {float: left;} .clear {clear:both;} button:hover,button:active {filter: invert(1);} button { display: inline-block; box-sizing: border-box; border: none; border-radius: 4px; padding: 0 16px; min-width: 64px; height: 36px; font-family: 'Roboto'; font-size: 14px; font-weight: 500;  line-height: 36px; overflow: hidden; outline: none; vertical-align: middle; text-align: center; text-overflow: ellipsis; text-transform: uppercase; box-shadow: 0 3px 1px -2px rgba(0, 0, 0, 0.2), 0 2px 2px 0 rgba(0, 0, 0, 0.14), 0 1px 5px 0 rgba(0, 0, 0, 0.12); margin: 4px 4px 8px 0px;}    .emojibtn,.fa {font-size:250%; background: transparent; padding: 0px; min-width:0px;}    .sticky {position: sticky; display: inline-block; border: 0px solid white;} </style><style>
+html, body {
+/*
+font-family: sans-serif-condensed;
+font-size: 80%;
+*/
+}
+</style>
+
+<script type="text/javascript">
+function onPageLoaded() {
+/*
+if ('format-plaintext fileext-txt' == 'MarkdownTextConverter') {
+window.scrollTo(0, document.body.scrollHeight);
+}
+*/
+}
+</script><script> function onPageLoaded_markor_private() {
+
+onPageLoaded(); }
+</script></head>
+<body class='format-plaintext fileext-txt' onload='onPageLoaded_markor_private();'>
+
+<!-- USER DOCUMENT CONTENT -->
+
+
+<pre style='white-space: pre-wrap;font-family: sans-serif-regular' >function updateStatusBanner() {
+  const bar = document.getElementById(&#39;activeStatusBar&#39;);
+  const txt = document.getElementById(&#39;activeStatusText&#39;);
+  if (isMysteryMode) {
+    bar.className = &#39;active-status-bar mystery&#39;;
+    txt.innerHTML = t(&#39;st_mystery&#39;);
+    return;
+  }
+  const map = {
+    normal: [&#39;ok&#39;, &#39;st_normal&#39;],
+    fault_p1_power: [&#39;&#39;, &#39;st_f1a&#39;],
+    fault_p2_nfc: [&#39;&#39;, &#39;st_f2&#39;],
+    fault_eppr: [&#39;&#39;, &#39;st_f3&#39;],
+    fault_p1_nfc_leak: [&#39;&#39;, &#39;st_f5&#39;],
+    fault_rv_leak: [&#39;&#39;, &#39;st_f6&#39;],
+    fault_eppr_open: [&#39;&#39;, &#39;st_f7&#39;],
+    fault_stick_seal: [&#39;&#39;, &#39;st_f8&#39;]
+  };
+  const [cls, key] = map[currentScenario] || [&#39;ok&#39;, &#39;st_normal&#39;];
+  bar.className = &#39;active-status-bar&#39; + (cls ? &#39; &#39; + cls : &#39;&#39;);
+  txt.innerHTML = t(key);
+}
+
+function resetNominalSliders() {
+  document.getElementById(&#39;in_lever&#39;).value = 100;
+  document.getElementById(&#39;in_rv&#39;).value = 350;
+  document.getElementById(&#39;in_eppr&#39;).value = 220;
+  document.getElementById(&#39;in_pilot&#39;).value = 40;
+  document.getElementById(&#39;in_load1&#39;).value = 165;
+  document.getElementById(&#39;in_pow1&#39;).value = 100;
+  document.getElementById(&#39;in_nfc1&#39;).value = 10.0;
+  document.getElementById(&#39;in_load2&#39;).value = 165;
+  document.getElementById(&#39;in_pow2&#39;).value = 100;
+  document.getElementById(&#39;in_nfc2&#39;).value = 10.0;
+}
+
+function applyScenarioFlags(type) {
+  currentScenario = type;
+  forceP2NfcStuck = false;
+  forceP1NfcLeak = false;
+  forceEpprOpen = false;
+  stickSealLeakK = 0.0;
+
+  if (type === &#39;fault_p2_nfc&#39;) forceP2NfcStuck = true;
+  if (type === &#39;fault_p1_nfc_leak&#39;) forceP1NfcLeak = true;
+  if (type === &#39;fault_eppr_open&#39;) forceEpprOpen = true;
+  if (type === &#39;fault_stick_seal&#39;) stickSealLeakK = 0.22;
+}
+
+function loadScenario(type) {
+  isMysteryMode = false;
+  document.getElementById(&#39;mysteryGuessBox&#39;).style.display = &#39;none&#39;;
+  document.getElementById(&#39;mysteryFeedback&#39;).textContent = &#39;&#39;;
+  document.getElementById(&#39;userQFeedback&#39;).textContent = t(&#39;calc_wait&#39;);
+  document.getElementById(&#39;userQFeedback&#39;).style.color = &#39;var(--muted)&#39;;
+
+  applyScenarioFlags(type);
+  resetNominalSliders();
+
+  if (type === &#39;fault_p1_power&#39;) {
+    document.getElementById(&#39;in_pow1&#39;).value = 72;
+    document.getElementById(&#39;testModeSelect&#39;).value = &#39;boom_p1&#39;;
+  } else if (type === &#39;fault_p2_nfc&#39;) {
+    document.getElementById(&#39;testModeSelect&#39;).value = &#39;stick_p2&#39;;
+  } else if (type === &#39;fault_eppr&#39;) {
+    document.getElementById(&#39;in_eppr&#39;).value = 580;
+    document.getElementById(&#39;testModeSelect&#39;).value = &#39;stick_both&#39;;
+  } else if (type === &#39;fault_p1_nfc_leak&#39;) {
+    document.getElementById(&#39;in_lever&#39;).value = 0;
+    document.getElementById(&#39;testModeSelect&#39;).value = &#39;boom_p1&#39;;
+  } else if (type === &#39;fault_rv_leak&#39;) {
+    document.getElementById(&#39;in_rv&#39;).value = 240;
+    document.getElementById(&#39;in_load1&#39;).value = 280;
+    document.getElementById(&#39;in_load2&#39;).value = 280;
+    document.getElementById(&#39;testModeSelect&#39;).value = &#39;stick_both&#39;;
+  } else if (type === &#39;fault_eppr_open&#39;) {
+    document.getElementById(&#39;in_eppr&#39;).value = 0;
+    document.getElementById(&#39;in_load1&#39;).value = 260;
+    document.getElementById(&#39;in_load2&#39;).value = 260;
+    document.getElementById(&#39;testModeSelect&#39;).value = &#39;stick_both&#39;;
+  } else if (type === &#39;fault_stick_seal&#39;) {
+    document.getElementById(&#39;testModeSelect&#39;).value = &#39;stick_p2&#39;;
+  } else {
+    document.getElementById(&#39;testModeSelect&#39;).value = &#39;stick_p2&#39;;
+  }
+
+  updateStatusBanner();
+  resetStopwatch();
+  updateSim();
+}
+
+function loadRandomMysteryFault() {
+  const pool = [
+    &#39;fault_p1_power&#39;,
+    &#39;fault_p2_nfc&#39;,
+    &#39;fault_eppr&#39;,
+    &#39;fault_p1_nfc_leak&#39;,
+    &#39;fault_rv_leak&#39;,
+    &#39;fault_eppr_open&#39;,
+    &#39;fault_stick_seal&#39;
+  ];
+  const pick = pool[Math.floor(Math.random() * pool.length)];
+  isMysteryMode = true;
+  applyScenarioFlags(pick);
+  resetNominalSliders();
+  document.getElementById(&#39;testModeSelect&#39;).value = &#39;stick_p2&#39;;
+  document.getElementById(&#39;chk_blind_q&#39;).checked = true;
+  document.getElementById(&#39;sel_guess_fault&#39;).value = &#39;&#39;;
+  document.getElementById(&#39;mysteryFeedback&#39;).textContent = &#39;&#39;;
+  document.getElementById(&#39;mysteryGuessBox&#39;).style.display = &#39;block&#39;;
+  document.getElementById(&#39;userQFeedback&#39;).textContent = t(&#39;calc_wait&#39;);
+  document.getElementById(&#39;userQFeedback&#39;).style.color = &#39;var(--muted)&#39;;
+  updateStatusBanner();
+  resetStopwatch();
+  updateSim();
+}
+
+function checkMysteryGuess() {
+  const guess = document.getElementById(&#39;sel_guess_fault&#39;).value;
+  const fb = document.getElementById(&#39;mysteryFeedback&#39;);
+  if (!guess) {
+    fb.style.color = &#39;#fbbf24&#39;;
+    fb.textContent = t(&#39;diag_pick&#39;);
+    return;
+  }
+  const nameKeyMap = {
+    fault_p1_power: &#39;sc_f1a&#39;,
+    fault_p2_nfc: &#39;sc_f2&#39;,
+    fault_eppr: &#39;sc_f3&#39;,
+    fault_p1_nfc_leak: &#39;sc_f5&#39;,
+    fault_rv_leak: &#39;sc_f6&#39;,
+    fault_eppr_open: &#39;sc_f7&#39;,
+    fault_stick_seal: &#39;sc_f8&#39;
+  };
+  if (guess === currentScenario) {
+    isMysteryMode = false;
+    document.getElementById(&#39;chk_blind_q&#39;).checked = false;
+    fb.style.color = &#39;#4ade80&#39;;
+    fb.innerHTML = t(&#39;diag_ok&#39;).replace(&#39;{name}&#39;, t(nameKeyMap[currentScenario] || &#39;sc_norm&#39;));
+    updateStatusBanner();
+    updateSim();
+  } else {
+    fb.style.color = &#39;#f87171&#39;;
+    fb.textContent = t(&#39;diag_err&#39;);
+  }
+}
+
+function getEffectiveParams() {
+  const lever = parseFloat(document.getElementById(&#39;in_lever&#39;).value);
+  const rvUi = parseFloat(document.getElementById(&#39;in_rv&#39;).value);
+  const epprUi = parseFloat(document.getElementById(&#39;in_eppr&#39;).value);
+  const pilotBar = parseFloat(document.getElementById(&#39;in_pilot&#39;).value);
+
+  const demand1 = parseFloat(document.getElementById(&#39;in_load1&#39;).value);
+  const pow1Ui = parseFloat(document.getElementById(&#39;in_pow1&#39;).value);
+  const nfc1 = parseFloat(document.getElementById(&#39;in_nfc1&#39;).value);
+
+  const demand2 = parseFloat(document.getElementById(&#39;in_load2&#39;).value);
+  const pow2 = parseFloat(document.getElementById(&#39;in_pow2&#39;).value);
+  const nfc2 = parseFloat(document.getElementById(&#39;in_nfc2&#39;).value);
+
+  let effRv = rvUi;
+  let effEppr = forceEpprOpen ? 0 : epprUi;
+  let effPow1 = pow1Ui;
+
+  // Tenttitilassa vika vaikuttaa taustalla vaikka säätimet näyttävät tehdasasetuksia
+  if (isMysteryMode) {
+    if (currentScenario === &#39;fault_p1_power&#39;) effPow1 = Math.max(60, pow1Ui - 28);
+    if (currentScenario === &#39;fault_eppr&#39;) effEppr = 580;
+    if (currentScenario === &#39;fault_rv_leak&#39;) effRv = Math.min(rvUi, 240);
+  }
+
+  return {
+    lever, rvUi, epprUi, pilotBar,
+    demand1, pow1Ui, nfc1,
+    demand2, pow2, nfc2,
+    effRv, effEppr, effPow1
+  };
+}
+
+function computeSinglePump(pActualCross, demandP, lever, powerPct, epprMa, pilotBar, nfcSet, rvLimit, isNfcStuck, isNfcLeak) {
+  const qMax = 216;
+  const qMin = 40;
+  let pi = 32.0 - (lever / 100) * 27.0;
+  if (isNfcLeak) pi = 0.0;
+  if (isNfcStuck) pi = 30.5;
+  if (!isNfcLeak &amp;&amp; pilotBar &lt; 33) pi += (33 - pilotBar) * 0.9;
+
+  let qNfc = qMax;
+  if (pi &gt;= 26) {
+    qNfc = qMin;
+  } else if (pi &gt; nfcSet) {
+    const ratio = (pi - nfcSet) / (26 - nfcSet);
+    qNfc = qMax - ratio * (qMax - qMin);
+  }
+
+  let a4 = epprMa &lt; 50 ? 0.2 : 1.0 + ((epprMa - 150) / 450) * 31.0;
+  a4 = Math.max(0.2, Math.min(32.0, a4));
+  const epprFactor = epprMa &lt; 50 ? 1.28 : 1.0 - ((a4 - 4.8) / 35.0) * 0.35;
+  const kneeP = 121.0 * (powerPct / 100.0) * Math.max(0.55, epprFactor);
+
+  let qPower = qMax;
+  if (pActualCross &gt; kneeP) {
+    qPower = qMax * (kneeP / pActualCross);
+  }
+  const leakage = (pActualCross / 350) * 8.0;
+  let q = Math.max(qMin, Math.min(qNfc, qPower) - leakage);
+
+  const neutralBackP = 15.0 + ((q - qMin) / (qMax - qMin)) * 23.0;
+  const leverFrac = lever / 100.0;
+  const rawActP = neutralBackP + leverFrac * Math.max(0, demandP - neutralBackP);
+  const actP = Math.min(rawActP, rvLimit);
+  let rvBleedLpm = 0.0;
+  if (rawActP &gt; rvLimit &amp;&amp; leverFrac &gt; 0.1) {
+    const qBefore = q;
+    q = Math.max(qMin * 0.65, q - (rawActP - rvLimit) * 1.45);
+    rvBleedLpm = Math.max(0, qBefore - q);
+  }
+
+  return { q, pi, a4, kneeP, actP, rawActP, rvBleedLpm };
+}
+
+let strokeProgress = 0.0;
+let swRunning = false, swStartTs = 0, swElapsedSec = 0, swRafId = null, autoMode = false;
+let lastCycleTimes = {
+  stick_p2: 6.51, stick_both: 3.25, stick_out_p2: 3.39,
+  boom_p1: 9.37, track_p1: 5.29, track_p2: 5.29
+};
+let lastActiveFlow = { vol: VOL_STICK_EXT, pumpQ: 153.0, leakQ: 0.0, effQ: 153.0, tCycle: 6.51 };
+
+function getActiveTargetCycleTime() {
+  const mode = document.getElementById(&#39;testModeSelect&#39;).value;
+  return lastCycleTimes[mode] || 6.51;
+}
+
+function changeTestMode() {
+  resetStopwatch();
+  updateSim();
+}
+
+function toggleStopwatch() {
+  if (swRunning) {
+    swRunning = false;
+    autoMode = false;
+    if (swRafId) cancelAnimationFrame(swRafId);
+    document.getElementById(&#39;btnSwToggle&#39;).textContent = t(&#39;btn_sw_start&#39;);
+    document.getElementById(&#39;btnSwToggle&#39;).className = &#39;btn btn-ok&#39;;
+  } else {
+    if (strokeProgress &gt;= 1.0) {
+      strokeProgress = 0.0;
+      swElapsedSec = 0.0;
+    }
+    swRunning = true;
+    autoMode = false;
+    swStartTs = performance.now() - swElapsedSec * 1000;
+    document.getElementById(&#39;btnSwToggle&#39;).textContent = t(&#39;btn_sw_stop&#39;);
+    document.getElementById(&#39;btnSwToggle&#39;).className = &#39;btn btn-danger&#39;;
+    swLoop();
+  }
+}
+
+function triggerAutoCycle() {
+  resetStopwatch();
+  swRunning = true;
+  autoMode = true;
+  swStartTs = performance.now();
+  document.getElementById(&#39;btnSwToggle&#39;).textContent = t(&#39;btn_sw_stop&#39;);
+  document.getElementById(&#39;btnSwToggle&#39;).className = &#39;btn btn-danger&#39;;
+  swLoop();
+}
+
+function resetStopwatch() {
+  swRunning = false;
+  autoMode = false;
+  if (swRafId) cancelAnimationFrame(swRafId);
+  swElapsedSec = 0;
+  strokeProgress = 0.0;
+  document.getElementById(&#39;swDisplay&#39;).textContent = &#39;0.00 s&#39;;
+  document.getElementById(&#39;swDisplay&#39;).style.color = &#39;#4ade80&#39;;
+  document.getElementById(&#39;btnSwToggle&#39;).textContent = t(&#39;btn_sw_start&#39;);
+  document.getElementById(&#39;btnSwToggle&#39;).className = &#39;btn btn-ok&#39;;
+  updateSim();
+}
+
+function swLoop() {
+  if (!swRunning) return;
+  swElapsedSec = (performance.now() - swStartTs) / 1000;
+  const targetT = Math.max(0.5, getActiveTargetCycleTime());
+  strokeProgress = Math.min(1.0, swElapsedSec / targetT);
+  document.getElementById(&#39;swDisplay&#39;).textContent = swElapsedSec.toFixed(2) + &#39; s&#39;;
+  if (strokeProgress &gt;= 1.0) {
+    document.getElementById(&#39;swDisplay&#39;).style.color = &#39;#f59e0b&#39;;
+    if (autoMode) {
+      swElapsedSec = targetT;
+      document.getElementById(&#39;swDisplay&#39;).textContent = swElapsedSec.toFixed(2) + &#39; s&#39;;
+      swRunning = false;
+      autoMode = false;
+      document.getElementById(&#39;btnSwToggle&#39;).textContent = t(&#39;btn_sw_start&#39;);
+      document.getElementById(&#39;btnSwToggle&#39;).className = &#39;btn btn-ok&#39;;
+      updateSim();
+      return;
+    }
+  }
+  updateSim();
+  swRafId = requestAnimationFrame(swLoop);
+}
+
+document.addEventListener(&#39;keydown&#39;, (e) =&gt; {
+  if (e.code === &#39;Space&#39; &amp;&amp; document.getElementById(&#39;tab4&#39;).classList.contains(&#39;active&#39;)) {
+    if (document.activeElement.tagName !== &#39;INPUT&#39; &amp;&amp; document.activeElement.tagName !== &#39;SELECT&#39;) {
+      e.preventDefault();
+      toggleStopwatch();
+    }
+  }
+});
+
+function toggleRevealQ() {
+  const chk = document.getElementById(&#39;chk_blind_q&#39;);
+  chk.checked = !chk.checked;
+  updateSim();
+}
+
+function checkStudentQ() {
+  const raw = document.getElementById(&#39;inp_user_q&#39;).value.trim().replace(&#39;,&#39;, &#39;.&#39;);
+  const fb = document.getElementById(&#39;userQFeedback&#39;);
+  if (!raw || isNaN(parseFloat(raw))) {
+    fb.style.color = &#39;#fbbf24&#39;;
+    fb.textContent = t(&#39;calc_empty&#39;);
+    return;
+  }
+  const userQ = parseFloat(raw);
+  const { vol, pumpQ, leakQ, effQ, tCycle } = lastActiveFlow;
+  const tol = Math.max(2.5, effQ * 0.04);
+  if (Math.abs(userQ - effQ) &lt;= tol) {
+    fb.style.color = &#39;#4ade80&#39;;
+    let msg = t(&#39;calc_ok&#39;)
+      .replace(&#39;{user}&#39;, fmtNum(userQ, 1))
+      .replace(&#39;{eff}&#39;, fmtNum(effQ, 1));
+    if (leakQ &gt; 1.0) {
+      msg += t(&#39;calc_ok_leak_tip&#39;)
+        .replace(&#39;{pump}&#39;, fmtNum(pumpQ, 1))
+        .replace(&#39;{leak}&#39;, fmtNum(leakQ, 1));
+    }
+    fb.textContent = msg;
+  } else {
+    fb.style.color = &#39;#f87171&#39;;
+    fb.textContent = t(&#39;calc_err&#39;)
+      .replace(&#39;{user}&#39;, fmtNum(userQ, 1))
+      .replace(&#39;{v}&#39;, fmtNum(vol, 2))
+      .replace(&#39;{t}&#39;, fmtNum(tCycle, 2));
+  }
+}
+
+function updateSim() {
+  const p = getEffectiveParams();
+  const blindQ = document.getElementById(&#39;chk_blind_q&#39;).checked;
+  const snowIr = document.getElementById(&#39;chk_snow_ir&#39;).checked;
+  const mode = document.getElementById(&#39;testModeSelect&#39;).value;
+
+  const revealBtn = document.querySelector(&#39;[data-i18n=&quot;btn_reveal_q&quot;]&#39;);
+  if (revealBtn) revealBtn.textContent = blindQ ? t(&#39;btn_reveal_q&#39;) : t(&#39;btn_hide_q&#39;);
+
+  document.getElementById(&#39;lbl_lever&#39;).textContent = p.lever.toFixed(0) + &#39; %&#39;;
+  document.getElementById(&#39;lbl_rv&#39;).textContent = p.rvUi.toFixed(0) + &#39; bar&#39;;
+  document.getElementById(&#39;lbl_eppr&#39;).textContent = p.epprUi.toFixed(0) + &#39; mA&#39;;
+  document.getElementById(&#39;lbl_pilot&#39;).textContent = p.pilotBar.toFixed(0) + &#39; bar&#39;;
+  document.getElementById(&#39;lbl_load1&#39;).textContent = p.demand1.toFixed(0) + &#39; bar&#39;;
+  document.getElementById(&#39;lbl_pow1&#39;).textContent = p.pow1Ui.toFixed(0) + &#39; %&#39;;
+  document.getElementById(&#39;lbl_nfc1&#39;).textContent = fmtNum(p.nfc1, 1) + &#39; bar&#39;;
+  document.getElementById(&#39;lbl_load2&#39;).textContent = p.demand2.toFixed(0) + &#39; bar&#39;;
+  document.getElementById(&#39;lbl_pow2&#39;).textContent = p.pow2.toFixed(0) + &#39; %&#39;;
+  document.getElementById(&#39;lbl_nfc2&#39;).textContent = fmtNum(p.nfc2, 1) + &#39; bar&#39;;
+
+  const meta = MODE_META[mode] || MODE_META.stick_p2;
+  document.getElementById(&#39;activeGeomBadge&#39;).textContent = currentLang === &#39;fi&#39; ? meta.fi : meta.en;
+
+  const pInit = Math.min((p.demand1 + p.demand2) / 2.0, p.effRv);
+  const pre1 = computeSinglePump(pInit, p.demand1, p.lever, p.effPow1, p.effEppr, p.pilotBar, p.nfc1, p.effRv, false, forceP1NfcLeak);
+  const pre2 = computeSinglePump(pInit, p.demand2, p.lever, p.pow2, p.effEppr, p.pilotBar, p.nfc2, p.effRv, forceP2NfcStuck, false);
+  const pCrossAvg = (pre1.actP + pre2.actP) / 2.0;
+
+  const r1 = computeSinglePump(pCrossAvg, p.demand1, p.lever, p.effPow1, p.effEppr, p.pilotBar, p.nfc1, p.effRv, false, forceP1NfcLeak);
+  const r2 = computeSinglePump(pCrossAvg, p.demand2, p.lever, p.pow2, p.effEppr, p.pilotBar, p.nfc2, p.effRv, forceP2NfcStuck, false);
+
+  let engineRpm = 1900;
+  if ((forceEpprOpen || p.effEppr &lt; 50) &amp;&amp; p.lever &gt; 20) {
+    const excessLoad = Math.max(0, (r1.actP * r1.q + r2.actP * r2.q) - 52000);
+    engineRpm = Math.max(1220, Math.round(1900 - excessLoad / 65));
+  }
+  const rpmEl = document.getElementById(&#39;kpi_rpm&#39;);
+  rpmEl.textContent = engineRpm + &#39; rpm&#39;;
+  rpmEl.className = &#39;val&#39; + (engineRpm &lt; 1600 ? &#39; danger&#39; : (engineRpm &lt; 1820 ? &#39; warn&#39; : &#39;&#39;));
+
+  const qSum = r1.q + r2.q;
+  const qLeakStick = p.lever &gt; 5 ? stickSealLeakK * r2.actP : 0.0;
+  const qEffStickP2 = Math.max(2.0, r2.q - qLeakStick);
+  const qEffStickBoth = Math.max(2.0, qSum - qLeakStick);
+
+  lastCycleTimes = {
+    stick_p2:     (60 * VOL_STICK_EXT) / qEffStickP2,
+    stick_both:   (60 * VOL_STICK_EXT) / qEffStickBoth,
+    stick_out_p2: (60 * VOL_STICK_RET) / qEffStickP2,
+    boom_p1:      (60 * VOL_BOOM_EXT)  / r1.q,
+    track_p1:     (60 * VOL_TRACK_REF) / r1.q,
+    track_p2:     (60 * VOL_TRACK_REF) / r2.q
+  };
+
+  let activePumpQ = r2.q, activeLeakQ = 0.0, activeEffQ = r2.q;
+  if (mode === &#39;stick_p2&#39; || mode === &#39;stick_out_p2&#39;) {
+    activePumpQ = r2.q; activeLeakQ = qLeakStick; activeEffQ = qEffStickP2;
+  } else if (mode === &#39;stick_both&#39;) {
+    activePumpQ = qSum; activeLeakQ = qLeakStick; activeEffQ = qEffStickBoth;
+  } else if (mode === &#39;boom_p1&#39; || mode === &#39;track_p1&#39;) {
+    activePumpQ = r1.q; activeEffQ = r1.q;
+  } else if (mode === &#39;track_p2&#39;) {
+    activePumpQ = r2.q; activeEffQ = r2.q;
+  }
+  const activeTime = lastCycleTimes[mode];
+  lastActiveFlow = { vol: meta.vol, pumpQ: activePumpQ, leakQ: activeLeakQ, effQ: activeEffQ, tCycle: activeTime };
+
+  // Termodynaaminen malli: paikallinen männäntiivistevuoto vs. yleinen varoventtiilivuoto
+  const stickHeatKw = (r2.actP * qLeakStick) / 600.0;
+  const rvBleedKw = (p.effRv * (r1.rvBleedLpm + r2.rvBleedLpm)) / 600.0;
+  const baseBarrelT = snowIr ? 43 : 48;
+  const rvTempLift = Math.min(18, rvBleedKw * 0.45);
+  const boomTempC = Math.round(baseBarrelT + rvTempLift);
+  const stickTempC = Math.round(Math.min(105, baseBarrelT + rvTempLift + stickHeatKw * 3.8));
+  const totalHeatKw = stickHeatKw + rvBleedKw;
+
+  document.getElementById(&#39;kpi_p12&#39;).textContent = `${Math.round(r1.actP)} / ${Math.round(r2.actP)} b`;
+  const qEl = document.getElementById(&#39;kpi_q12&#39;);
+  if (blindQ) {
+    qEl.textContent = &#39;??? / ???&#39;;
+    qEl.className = &#39;val mystery&#39;;
+  } else {
+    qEl.textContent = `${Math.round(r1.q)} / ${Math.round(r2.q)} l/m`;
+    qEl.className = &#39;val&#39;;
+  }
+  document.getElementById(&#39;kpi_t_active&#39;).textContent = fmtNum(activeTime, 2) + &#39; s&#39;;
+
+  const irEl = document.getElementById(&#39;kpi_ir_stick&#39;);
+  irEl.textContent = stickTempC + &#39; °C&#39;;
+  irEl.className = &#39;val&#39; + (stickTempC &gt;= 70 ? &#39; danger&#39; : (stickTempC &gt;= 56 ? &#39; warn&#39; : &#39;&#39;));
+
+  const heatEl = document.getElementById(&#39;kpi_heat&#39;);
+  heatEl.textContent = fmtNum(totalHeatKw, 1) + &#39; kW&#39;;
+  heatEl.className = &#39;val&#39; + (totalHeatKw &gt;= 8 ? &#39; danger&#39; : (totalHeatKw &gt;= 2 ? &#39; warn&#39; : &#39;&#39;));
+
+  const thermBar = document.getElementById(&#39;thermalHintBar&#39;);
+  if (stickHeatKw &gt;= 1.5) {
+    thermBar.style.color = &#39;#fca5a5&#39;;
+    thermBar.innerHTML = isMysteryMode
+      ? (currentLang === &#39;fi&#39;
+          ? `⚠️ IR-havainto: Lumi sulaa ja höyryää nopeasti kaivuuvarren sylinteriputkessa (~${stickTempC} °C vs. nostopuomi ~${boomTempC} °C, ΔT +${stickTempC - boomTempC} °C).`
+          : `⚠️ IR observation: Snow melts &amp; steams rapidly over stick cylinder barrel (~${stickTempC} °C vs. boom ~${boomTempC} °C, ΔT +${stickTempC - boomTempC} °C).`)
+      : t(&#39;therm_seal&#39;)
+          .replace(&#39;{ql}&#39;, fmtNum(qLeakStick, 1))
+          .replace(&#39;{kw}&#39;, fmtNum(stickHeatKw, 1))
+          .replace(&#39;{ts}&#39;, stickTempC)
+          .replace(&#39;{tb}&#39;, boomTempC);
+  } else if (rvBleedKw &gt;= 1.5) {
+    thermBar.style.color = &#39;#fbbf24&#39;;
+    thermBar.innerHTML = isMysteryMode
+      ? (currentLang === &#39;fi&#39;
+          ? `IR-havainto: Molemmat sylinterit lämpenevät tasaisesti (~${boomTempC} °C) ja järjestelmä lämpenee kokonaisuutena — ei paikallista kuumaa vyöhykettä.`
+          : `IR observation: Both barrels warm evenly (~${boomTempC} °C) with general system heating — no localized hotspot.`)
+      : t(&#39;therm_rv&#39;).replace(&#39;{kw}&#39;, fmtNum(rvBleedKw, 1));
+  } else {
+    thermBar.style.color = &#39;var(--muted)&#39;;
+    thermBar.innerHTML = t(&#39;therm_norm&#39;);
+  }
+
+  drawPQCurve(r1.actP, r2.actP, r1, r2, p, blindQ);
+  drawRealisticExcavator(strokeProgress, snowIr, stickTempC, boomTempC, stickHeatKw, mode);
+  updateSchematicLive(r1.actP, r2.actP, p.effEppr, r1, r2, p.pilotBar, blindQ);
+}
+
+function drawPQCurve(actP1, actP2, r1, r2, p, blindQ) {
+  const cvs = document.getElementById(&#39;pqCanvas&#39;);
+  const ctx = cvs.getContext(&#39;2d&#39;);
+  const w = cvs.width, h = cvs.height;
+  ctx.clearRect(0, 0, w, h);
+
+  const padL = 56, padR = 20, padT = 22, padB = 34;
+  const plotW = w - padL - padR;
+  const plotH = h - padT - padB;
+  const maxQScale = 240;
+
+  ctx.fillStyle = &#39;#020617&#39;;
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = &#39;#1e293b&#39;;
+  ctx.lineWidth = 1;
+  for (let pr = 0; pr &lt;= 350; pr += 50) {
+    const x = padL + (pr / 350) * plotW;
+    ctx.beginPath(); ctx.moveTo(x, padT); ctx.lineTo(x, padT + plotH); ctx.stroke();
+    if (!blindQ) {
+      ctx.fillStyle = &#39;#94a3b8&#39;; ctx.font = &#39;11px sans-serif&#39;; ctx.textAlign = &#39;center&#39;;
+      ctx.fillText(pr + &#39; bar&#39;, x, h - 10);
+    }
+  }
+  for (let q = 0; q &lt;= maxQScale; q += 60) {
+    const y = padT + plotH - (q / maxQScale) * plotH;
+    ctx.beginPath(); ctx.moveTo(padL, y); ctx.lineTo(padL + plotW, y); ctx.stroke();
+    if (!blindQ) {
+      ctx.fillStyle = &#39;#94a3b8&#39;; ctx.font = &#39;11px sans-serif&#39;; ctx.textAlign = &#39;right&#39;;
+      ctx.fillText(q + &#39; l/m&#39;, padL - 6, y + 4);
+    }
+  }
+
+  if (blindQ) {
+    ctx.fillStyle = &#39;rgba(15, 23, 42, 0.72)&#39;;
+    ctx.fillRect(padL, padT, plotW, plotH);
+    ctx.strokeStyle = &#39;#a855f7&#39;;
+    ctx.setLineDash([6, 4]);
+    ctx.lineWidth = 1.6;
+    ctx.strokeRect(padL + 1, padT + 1, plotW - 2, plotH - 2);
+    ctx.setLineDash([]);
+    ctx.fillStyle = &#39;#e9d5ff&#39;;
+    ctx.font = &#39;bold 14px sans-serif&#39;;
+    ctx.textAlign = &#39;center&#39;;
+    ctx.fillText(t(&#39;cvs_blind_title&#39;), padL + plotW / 2, padT + plotH / 2 - 8);
+    ctx.fillStyle = &#39;#94a3b8&#39;;
+    ctx.font = &#39;12px sans-serif&#39;;
+    ctx.fillText(t(&#39;cvs_blind_sub&#39;), padL + plotW / 2, padT + plotH / 2 + 16);
+    return;
+  }
+
+  const rvX = padL + (Math.min(350, p.effRv) / 350) * plotW;
+  ctx.save();
+  ctx.setLineDash([4, 4]);
+  ctx.strokeStyle = &#39;#ef4444&#39;;
+  ctx.lineWidth = 1.6;
+  ctx.beginPath(); ctx.moveTo(rvX, padT); ctx.lineTo(rvX, padT + plotH); ctx.stroke();
+  ctx.restore();
+
+  ctx.strokeStyle = &#39;#38bdf8&#39;;
+  ctx.lineWidth = 2.6;
+  ctx.beginPath();
+  for (let pr = 15; pr &lt;= 350; pr += 5) {
+    const c1 = computeSinglePump(pr, pr, p.lever, p.effPow1, p.effEppr, p.pilotBar, p.nfc1, p.effRv, false, forceP1NfcLeak);
+    const x = padL + (pr / 350) * plotW;
+    const y = padT + plotH - (c1.q / maxQScale) * plotH;
+    if (pr === 15) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  ctx.strokeStyle = &#39;#fb923c&#39;;
+  ctx.lineWidth = 2.3;
+  ctx.beginPath();
+  for (let pr = 15; pr &lt;= 350; pr += 5) {
+    const c2 = computeSinglePump(pr, pr, p.lever, p.pow2, p.effEppr, p.pilotBar, p.nfc2, p.effRv, forceP2NfcStuck, false);
+    const x = padL + (pr / 350) * plotW;
+    const y = padT + plotH - (c2.q / maxQScale) * plotH;
+    if (pr === 15) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+  }
+  ctx.stroke();
+
+  const dotX1 = padL + (actP1 / 350) * plotW;
+  const dotY1 = padT + plotH - (r1.q / maxQScale) * plotH;
+  const dotX2 = padL + (actP2 / 350) * plotW;
+  const dotY2 = padT + plotH - (r2.q / maxQScale) * plotH;
+
+  ctx.fillStyle = &#39;#38bdf8&#39;;
+  ctx.beginPath(); ctx.arc(dotX1, dotY1, 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = &#39;#fff&#39;; ctx.lineWidth = 1.2; ctx.stroke();
+
+  ctx.fillStyle = &#39;#fb923c&#39;;
+  ctx.beginPath(); ctx.arc(dotX2, dotY2, 5.5, 0, Math.PI * 2); ctx.fill();
+  ctx.strokeStyle = &#39;#fff&#39;; ctx.lineWidth = 1.2; ctx.stroke();
+
+  ctx.fillStyle = &#39;#f8fafc&#39;; ctx.font = &#39;bold 11px sans-serif&#39;; ctx.textAlign = &#39;left&#39;;
+  ctx.fillText(
+    t(&#39;cvs_pq_lbl&#39;)
+      .replace(&#39;{q1}&#39;, Math.round(r1.q))
+      .replace(&#39;{p1}&#39;, Math.round(actP1))
+      .replace(&#39;{q2}&#39;, Math.round(r2.q))
+      .replace(&#39;{p2}&#39;, Math.round(actP2))
+      .replace(&#39;{rv}&#39;, Math.round(p.effRv)),
+    padL + 8, padT + 14
+  );
+}
+
+function drawRealisticExcavator(progress, snowIr, stickTempC, boomTempC, stickHeatKw, mode) {
+  const cvs = document.getElementById(&#39;excavatorCanvas&#39;);
+  const ctx = cvs.getContext(&#39;2d&#39;);
+  const w = cvs.width, h = cvs.height;
+  ctx.clearRect(0, 0, w, h);
+
+  // Tausta: normaali vs. talvinen IR-kenttätesti
+  ctx.fillStyle = snowIr ? &#39;#0a1628&#39; : &#39;#0f172a&#39;;
+  ctx.fillRect(0, 0, w, h);
+
+  if (snowIr) {
+    // Lumisade
+    ctx.fillStyle = &#39;rgba(226, 232, 240, 0.45)&#39;;
+    const phase = swElapsedSec * 18;
+    for (let i = 0; i &lt; 36; i++) {
+      const fx = ((i * 73 + phase * 0.4) % (w - 20)) + 10;
+      const fy = ((i * 41 + phase) % 245);
+      ctx.beginPath();
+      ctx.arc(fx, fy, (i % 3 === 0) ? 1.8 : 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+
+  let modeKey = &#39;cvs_mode_stick_p2&#39;;
+  if (mode === &#39;stick_both&#39;) modeKey = &#39;cvs_mode_both&#39;;
+  if (mode === &#39;stick_out_p2&#39;) modeKey = &#39;cvs_mode_stick_out&#39;;
+  if (mode === &#39;boom_p1&#39;) modeKey = &#39;cvs_mode_boom1&#39;;
+  if (mode === &#39;track_p1&#39;) modeKey = &#39;cvs_mode_tr1&#39;;
+  if (mode === &#39;track_p2&#39;) modeKey = &#39;cvs_mode_tr2&#39;;
+
+  const modeTxt = t(modeKey);
+  ctx.fillStyle = &#39;#cbd5e1&#39;; ctx.font = &#39;12.5px sans-serif&#39;; ctx.textAlign = &#39;left&#39;;
+  ctx.fillText(modeTxt, 18, 22);
+  const txtW = ctx.measureText(modeTxt).width;
+  ctx.fillStyle = (mode === &#39;stick_p2&#39; || mode === &#39;stick_out_p2&#39; || mode === &#39;track_p2&#39;) ? &#39;#fb923c&#39; : &#39;#38bdf8&#39;;
+  ctx.font = &#39;bold 13px sans-serif&#39;;
+  ctx.fillText(Math.round(progress * 100) + &#39; %&#39;, 20 + txtW, 22);
+
+  // IR-lämpöasteikko oikeaan yläkulmaan talvitestissä
+  if (snowIr) {
+    const lx = w - 128, ly = 14, lw = 108, lh = 10;
+    const lg = ctx.createLinearGradient(lx, 0, lx + lw, 0);
+    lg.addColorStop(0.0, &#39;#1d4ed8&#39;);
+    lg.addColorStop(0.42, &#39;#eab308&#39;);
+    lg.addColorStop(0.75, &#39;#ef4444&#39;);
+    lg.addColorStop(1.0, &#39;#fef08a&#39;);
+    ctx.fillStyle = lg;
+    ctx.fillRect(lx, ly, lw, lh);
+    ctx.strokeStyle = &#39;#64748b&#39;;
+    ctx.lineWidth = 1;
+    ctx.strokeRect(lx, ly, lw, lh);
+    ctx.fillStyle = &#39;#94a3b8&#39;;
+    ctx.font = &#39;9.5px sans-serif&#39;;
+    ctx.textAlign = &#39;left&#39;; ctx.fillText(&#39;-5°C&#39;, lx, ly + 21);
+    ctx.textAlign = &#39;center&#39;; ctx.fillText(&#39;45°C&#39;, lx + lw * 0.48, ly + 21);
+    ctx.textAlign = &#39;right&#39;; ctx.fillText(&#39;100°C&#39;, lx + lw, ly + 21);
+  }
+
+  const groundY = 248;
+  ctx.fillStyle = snowIr ? &#39;#e2e8f0&#39; : &#39;#334155&#39;;
+  ctx.fillRect(18, groundY, w - 36, 16);
+  ctx.strokeStyle = snowIr ? &#39;#94a3b8&#39; : &#39;#64748b&#39;;
+  ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(18, groundY); ctx.lineTo(w - 18, groundY); ctx.stroke();
+
+  function drawCyl(x1, y1, x2, y2, br, rr, barrelRatio, colorMode, irTempC, isHotspot, pistonFrac) {
+    const len = Math.hypot(x2 - x1, y2 - y1);
+    const angle = Math.atan2(y2 - y1, x2 - x1);
+    ctx.save();
+    ctx.translate(x1, y1);
+    ctx.rotate(angle);
+
+    // Kromivarsi
+    ctx.fillStyle = &#39;#cbd5e1&#39;; ctx.strokeStyle = &#39;#0f172a&#39;; ctx.lineWidth = 1.1;
+    ctx.beginPath(); ctx.roundRect(0, -rr, len, rr * 2, 2); ctx.fill(); ctx.stroke();
+
+    // Sylinteriputki
+    const barrelLen = len * barrelRatio;
+    if (snowIr) {
+      ctx.fillStyle = irTempC &gt;= 55 ? &#39;#9a3412&#39; : &#39;#475569&#39;;
+    } else {
+      ctx.fillStyle = colorMode === &#39;p1&#39; ? &#39;#38bdf8&#39; : (colorMode === &#39;p2&#39; ? &#39;#fb923c&#39; : &#39;#64748b&#39;);
+    }
+    ctx.strokeStyle = colorMode !== &#39;off&#39; ? &#39;#f8fafc&#39; : &#39;#020617&#39;;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath(); ctx.roundRect(0, -br, barrelLen, br * 2, 3); ctx.fill(); ctx.stroke();
+
+    // Lämpöjakauma &amp; männäntiivistevuodon kuuma vyöhyke
+    if (snowIr) {
+      const pX = Math.max(8, Math.min(barrelLen - 8, barrelLen * pistonFrac));
+      if (isHotspot) {
+        const hg = ctx.createRadialGradient(pX, 0, 2, pX, 0, 26);
+        hg.addColorStop(0.0, &#39;rgba(254, 240, 138, 0.96)&#39;);
+        hg.addColorStop(0.32, &#39;rgba(239, 68, 68, 0.92)&#39;);
+        hg.addColorStop(0.68, &#39;rgba(249, 115, 22, 0.48)&#39;);
+        hg.addColorStop(1.0, &#39;rgba(249, 115, 22, 0.0)&#39;);
+        ctx.fillStyle = hg;
+        ctx.fillRect(0, -br - 5, barrelLen, br * 2 + 10);
+        // Sulanut lumi-aukko ja heikko huurre kauempana
+        ctx.fillStyle = &#39;rgba(226, 232, 240, 0.55)&#39;;
+        if (pX &gt; 24) ctx.fillRect(2, -br - 2.5, pX - 18, 2.5);
+        if (barrelLen - pX &gt; 24) ctx.fillRect(pX + 18, -br - 2.5, barrelLen - pX - 20, 2.5);
+      } else {
+        // Terve sylinteri: tasainen lämmin sävy + ohut tasainen lumi/huurreraita
+        ctx.fillStyle = &#39;rgba(234, 179, 8, 0.25)&#39;;
+        ctx.fillRect(1, -br + 1, barrelLen - 2, br * 2 - 2);
+        ctx.fillStyle = &#39;rgba(226, 232, 240, 0.42)&#39;;
+        ctx.fillRect(3, -br - 2.5, barrelLen - 6, 2.5);
+      }
+    }
+
+    ctx.restore();
+
+    // Höyrypilvet ja IR-lukema maailman koordinaateissa (pysyvät pystysuorassa)
+    if (snowIr) {
+      const pX = x1 + Math.cos(angle) * (barrelLenSafe(len, barrelRatio) * pistonFrac);
+      const pY = y1 + Math.sin(angle) * (barrelLenSafe(len, barrelRatio) * pistonFrac);
+      if (isHotspot) {
+        const sp = swElapsedSec * 2.2;
+        for (let i = 0; i &lt; 4; i++) {
+          const drift = ((sp + i * 0.7) % 2.4) / 2.4;
+          const sx = pX + Math.sin(i * 2.1 + sp) * 8;
+          const sy = pY - 12 - drift * 34;
+          ctx.fillStyle = `rgba(241, 245, 249, ${(1 - drift) * 0.55})`;
+          ctx.beginPath();
+          ctx.arc(sx, sy, 4 + drift * 7, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        drawIrTag(pX + 14, pY - 24, irTempC + &#39; °C&#39;, &#39;#ef4444&#39;);
+      } else {
+        drawIrTag(x1 + Math.cos(angle) * (len * barrelRatio * 0.45), y1 + Math.sin(angle) * (len * barrelRatio * 0.45) - 18, irTempC + &#39; °C&#39;, &#39;#64748b&#39;);
+      }
+    }
+  }
+
+  function barrelLenSafe(len, ratio) { return len * ratio; }
+
+  function drawIrTag(tx, ty, label, borderCol) {
+    ctx.save();
+    ctx.fillStyle = &#39;rgba(2, 6, 23, 0.86)&#39;;
+    ctx.strokeStyle = borderCol;
+    ctx.lineWidth = 1.3;
+    ctx.beginPath();
+    ctx.roundRect(tx - 24, ty - 10, 48, 18, 4);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = borderCol === &#39;#ef4444&#39; ? &#39;#fef08a&#39; : &#39;#e2e8f0&#39;;
+    ctx.font = &#39;bold 10px sans-serif&#39;;
+    ctx.textAlign = &#39;center&#39;;
+    ctx.fillText(label, tx, ty + 2.5);
+    ctx.restore();
+  }
+
+  // Telasto + liikkuvat telalaput
+  const isTrack = (mode === &#39;track_p1&#39; || mode === &#39;track_p2&#39;);
+  const trackCol = mode === &#39;track_p1&#39; ? &#39;#38bdf8&#39; : (mode === &#39;track_p2&#39; ? &#39;#fb923c&#39; : &#39;#020617&#39;);
+  ctx.fillStyle = &#39;#334155&#39;; ctx.strokeStyle = trackCol;
+  ctx.lineWidth = isTrack ? 2.4 : 1.6;
+  ctx.beginPath(); ctx.roundRect(78, 215, 196, 32, 16); ctx.fill(); ctx.stroke();
+
+  const cleatOffset = isTrack ? (progress * 110) % 22 : 0;
+  ctx.strokeStyle = isTrack ? trackCol : &#39;#475569&#39;;
+  ctx.lineWidth = 2;
+  for (let cx = 96; cx &lt;= 258; cx += 22) {
+    const px = 94 + ((cx - 94 + cleatOffset) % 164);
+    ctx.beginPath(); ctx.moveTo(px, 244); ctx.lineTo(px, 249); ctx.stroke();
+  }
+
+  // Ylävaunu &amp; ohjaamo
+  ctx.fillStyle = &#39;#eab308&#39;; ctx.strokeStyle = &#39;#020617&#39;; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.roundRect(82, 156, 126, 50, [6, 4, 2, 2]); ctx.fill(); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(182, 204); ctx.lineTo(188, 130); ctx.lineTo(250, 130); ctx.lineTo(260, 204); ctx.closePath(); ctx.fill(); ctx.stroke();
+  ctx.fillStyle = &#39;#334155&#39;;
+  ctx.beginPath(); ctx.moveTo(192, 172); ctx.lineTo(196, 136); ctx.lineTo(244, 136); ctx.lineTo(250, 174); ctx.closePath(); ctx.fill(); ctx.stroke();
+
+  // Puomin ja kaivuuvarren kinematiikka
+  const boomProg = (mode === &#39;boom_p1&#39;) ? progress : 0.45;
+  let stickProg = 0.25;
+  if (mode === &#39;stick_both&#39; || mode === &#39;stick_p2&#39;) stickProg = progress;
+  if (mode === &#39;stick_out_p2&#39;) stickProg = 1.0 - progress;
+
+  const footX = 212, footY = 172;
+  const liftA = (-14 - boomProg * 42) * (Math.PI / 180);
+  const elbowX = footX + Math.cos(liftA) * 102, elbowY = footY + Math.sin(liftA) * 102;
+  const upperA = liftA + 28 * (Math.PI / 180);
+  const tipX = elbowX + Math.cos(upperA) * 134, tipY = elbowY + Math.sin(upperA) * 134;
+  const stickA = upperA + (34 + stickProg * 62) * (Math.PI / 180);
+  const sTopX = tipX - Math.cos(stickA) * 38, sTopY = tipY - Math.sin(stickA) * 38;
+  const sTipX = tipX + Math.cos(stickA) * 116, sTipY = tipY + Math.sin(stickA) * 116;
+
+  // Nostopuomi
+  ctx.fillStyle = &#39;#facc15&#39;; ctx.strokeStyle = &#39;#020617&#39;; ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.moveTo(footX - 6, footY + 8);
+  ctx.lineTo(elbowX - 8, elbowY + 14);
+  ctx.lineTo(tipX, tipY + 8);
+  ctx.lineTo(tipX + 4, tipY - 8);
+  ctx.lineTo(elbowX + 4, elbowY - 14);
+  ctx.lineTo(footX + 6, footY - 10);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Nostosylinteri (terve referenssi)
+  drawCyl(232, 198, elbowX - 6, elbowY + 8, 7.6, 4.2, 0.54, mode === &#39;boom_p1&#39; ? &#39;p1&#39; : &#39;off&#39;, boomTempC, false, 0.35 + boomProg * 0.45);
+
+  // Kaivuuvarren sylinteri (Vika 8: männäntiivistevuodon IR-kuumapiste)
+  const stickColor = mode === &#39;stick_both&#39; ? &#39;p1&#39; : ((mode === &#39;stick_p2&#39; || mode === &#39;stick_out_p2&#39;) ? &#39;p2&#39; : &#39;off&#39;);
+  const stickPistonPos = Math.max(0.18, Math.min(0.84, 0.22 + stickProg * 0.58));
+  drawCyl(elbowX + 18, elbowY - 13, sTopX, sTopY, 7.0, 3.8, 0.54, stickColor, stickTempC, stickHeatKw &gt;= 1.5, stickPistonPos);
+
+  // Kaivuuvarsi
+  ctx.fillStyle = &#39;#facc15&#39;; ctx.strokeStyle = &#39;#020617&#39;; ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.moveTo(sTopX - 5, sTopY - 4);
+  ctx.lineTo(tipX + 8, tipY - 6);
+  ctx.lineTo(sTipX + 5, sTipY);
+  ctx.lineTo(sTipX - 5, sTipY + 3);
+  ctx.lineTo(tipX - 7, tipY + 7);
+  ctx.lineTo(sTopX + 5, sTopY + 5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Kauha
+  const bA = stickA + 0.55;
+  ctx.fillStyle = &#39;#64748b&#39;; ctx.strokeStyle = &#39;#020617&#39;;
+  ctx.beginPath();
+  ctx.moveTo(sTipX, sTipY);
+  ctx.lineTo(sTipX + Math.cos(bA) * 28, sTipY + Math.sin(bA) * 28);
+  ctx.lineTo(sTipX + Math.cos(bA + 0.9) * 32, sTipY + Math.sin(bA + 0.9) * 32);
+  ctx.lineTo(sTipX + Math.cos(bA + 1.45) * 18, sTipY + Math.sin(bA + 1.45) * 18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+}
+
+function updateSchematicLive(actP1, actP2, epprMa, r1, r2, pilotBar, blindQ) {
+  const q1 = Math.round(r1.q), q2 = Math.round(r2.q);
+  const p1 = Math.round(actP1), p2 = Math.round(actP2);
+
+  const elA12 = document.getElementById(&#39;live_p_a12&#39;);
+  if (elA12) {
+    elA12.textContent = `${p1} / ${p2} bar`;
+    document.getElementById(&#39;live_p_a3&#39;).textContent = fmtNum(pilotBar, 1) + &#39; bar&#39;;
+    document.getElementById(&#39;live_p_a4&#39;).textContent = fmtNum(r1.a4, 1) + &#39; bar&#39;;
+    document.getElementById(&#39;live_p_pi12&#39;).textContent = `${fmtNum(r1.pi, 1)} / ${fmtNum(r2.pi, 1)} bar`;
+    document.getElementById(&#39;live_q_p12&#39;).textContent = blindQ
+      ? &#39;??? + ??? = ??? l/min&#39;
+      : `${q1} + ${q2} = ${q1 + q2} l/min`;
+  }
+
+  const svgA1 = document.getElementById(&#39;svg_txt_a1&#39;);
+  if (svgA1) {
+    svgA1.textContent = p1 + &#39; bar&#39;;
+    document.getElementById(&#39;svg_txt_a2&#39;).textContent = p2 + &#39; bar&#39;;
+    document.getElementById(&#39;svg_txt_a3&#39;).textContent = &#39;a3: &#39; + Math.round(pilotBar) + &#39; bar&#39;;
+    document.getElementById(&#39;svg_txt_psv&#39;).textContent = &#39;Psv: &#39; + Math.round(epprMa) + &#39;mA&#39;;
+    document.getElementById(&#39;svg_txt_a4&#39;).textContent = &#39;a4: &#39; + r1.a4.toFixed(1) + &#39; bar&#39;;
+    document.getElementById(&#39;svg_txt_pi1&#39;).textContent = &#39;Pi1: &#39; + r1.pi.toFixed(1) + &#39;b&#39;;
+    document.getElementById(&#39;svg_txt_pi2&#39;).textContent = &#39;Pi2: &#39; + r2.pi.toFixed(1) + &#39;b&#39;;
+    document.getElementById(&#39;svg_txt_q1&#39;).textContent = blindQ ? &#39;P1: ??? l/m&#39; : (&#39;P1: &#39; + q1 + &#39; l/m&#39;);
+    document.getElementById(&#39;svg_txt_q2&#39;).textContent = blindQ ? &#39;P2: ??? l/m&#39; : (&#39;P2: &#39; + q2 + &#39; l/m&#39;);
+  }
+
+  // Elävät vinolevyt ja säädinluistit virtausasteen mukaan (40..216 l/min)
+  const frac1 = Math.max(0, Math.min(1, (r1.q - 40) / (216 - 40)));
+  const frac2 = Math.max(0, Math.min(1, (r2.q - 40) / (216 - 40)));
+
+  const sw1 = document.getElementById(&#39;svg_swash_p1&#39;);
+  if (sw1) {
+    const dx1 = (frac1 - 0.5) * 18;
+    sw1.setAttribute(&#39;x2&#39;, (502 + dx1).toFixed(1));
+    sw1.setAttribute(&#39;y2&#39;, (510 - dx1 * 0.8).toFixed(1));
+  }
+  const sw2 = document.getElementById(&#39;svg_swash_p2&#39;);
+  if (sw2) {
+    const dx2 = (frac2 - 0.5) * 18;
+    sw2.setAttribute(&#39;x2&#39;, (558 - dx2).toFixed(1));
+    sw2.setAttribute(&#39;y2&#39;, (510 - dx2 * 0.8).toFixed(1));
+  }
+  const sp1 = document.getElementById(&#39;svg_spool_front&#39;);
+  if (sp1) sp1.setAttribute(&#39;transform&#39;, `translate(${(255 - (frac1 - 0.5) * 16).toFixed(1)}, 332)`);
+  const sp2 = document.getElementById(&#39;svg_spool_rear&#39;);
+  if (sp2) sp2.setAttribute(&#39;transform&#39;, `translate(${(691 + (frac2 - 0.5) * 16).toFixed(1)}, 332)`);
+}
+
+function highlightSchematic(circuit) {
+  activeCircuit = circuit;
+  const mapKey = { all: &#39;sch_all&#39;, pilot: &#39;sch_pilot&#39;, eppr: &#39;sch_eppr&#39;, nfc: &#39;sch_nfc&#39;, power: &#39;sch_power&#39; };
+  document.getElementById(&#39;schemInfoBox&#39;).innerHTML = t(mapKey[circuit] || &#39;sch_all&#39;);
+  document.querySelectorAll(&#39;.schem-group&#39;).forEach(g =&gt; {
+    g.style.opacity = (circuit === &#39;all&#39; || g.dataset.circuit === circuit) ? &#39;1&#39; : &#39;0.22&#39;;
+  });
+}
+
+window.addEventListener(&#39;DOMContentLoaded&#39;, () =&gt; {
+  strokeProgress = 0.0;
+  setLang(&#39;fi&#39;);
+});
+&lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;
+</pre>
+
+<!-- USER DOCUMENT CONTENT END -->
+
+</body></html> 
