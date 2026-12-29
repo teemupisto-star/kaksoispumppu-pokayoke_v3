@@ -597,10 +597,12 @@
           <rect x="695" y="171" width="90" height="26" fill="#1e293b" stroke="#f8fafc" stroke-width="1.5"/>
           <text id="svg_txt_a2" x="740" y="189" fill="#fb923c" font-size="12" font-weight="bold" text-anchor="middle">165 bar</text>
 
-          <!-- Ristiinohjauksen (Cross-sensing) punaiset painetunnistuslinjat -->
-          <polyline points="468,270 167,270 167,299" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-          <polyline points="468,270 893,270 893,299" fill="none" stroke="#ef4444" stroke-width="1.5"/>
-          <circle cx="468" cy="270" r="2.5" fill="#ef4444"/>
+          <!-- Ristiinohjauksen (Cross-sensing) punaiset painetunnistuslinjat (ristiin A2 -> P1 ja A1 -> P2) -->
+          <polyline points="592,264 167,264 167,299" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="592" cy="264" r="2.8" fill="#ef4444"/>
+
+          <polyline points="468,274 893,274 893,299" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="468" cy="274" r="2.8" fill="#ef4444"/>
 
           <!-- Pääpaineiden syöttö vastaventtiilien kautta ylempään punaiseen painelinjaan -->
           <line x1="468" y1="322" x2="454" y2="322" stroke="#ef4444" stroke-width="1.6"/>
@@ -651,8 +653,8 @@
 
         <!-- EPPR-VENTTIILI JA YHTEINEN VIOLETTI OHJAUSLINJA (a4) -->
         <g class="schem-group" data-circuit="eppr">
-          <text id="svg_txt_psv" x="518" y="122" fill="#c084fc" font-size="11" font-weight="bold" text-anchor="end">Psv: 220mA</text>
-          <text id="svg_txt_a4" x="542" y="122" fill="#c084fc" font-size="11" font-weight="bold" text-anchor="start">a4: 4.8 bar</text>
+          <text id="svg_txt_psv" x="458" y="142" fill="#c084fc" font-size="11.5" font-weight="bold" text-anchor="end">Psv: 220mA</text>
+          <text id="svg_txt_a4" x="602" y="142" fill="#c084fc" font-size="11.5" font-weight="bold" text-anchor="start">a4: 4.8 bar</text>
 
           <rect x="515" y="146" width="26" height="16" fill="#0f172a" stroke="#c084fc" stroke-width="1.6"/>
           <line x1="510" y1="164" x2="546" y2="144" stroke="#38bdf8" stroke-width="1.8"/>
@@ -702,7 +704,7 @@
         <rect x="223" y="300" width="6" height="92" fill="#94a3b8" stroke="#020617" stroke-width="1"/>
         <line x1="229" y1="346" x2="255" y2="346" stroke="#cbd5e1" stroke-width="1.8"/>
 
-        <!-- Tankkisymboli vapaasti keskimmäisen ruudun yläpuolella -->
+        <!-- Tankkisymboli vapaasti keskimmäisen kopin vasemman ylä-T:n kohdalla -->
         <line x1="302" y1="332" x2="302" y2="314" stroke="#94a3b8" stroke-width="1.4"/>
         <use href="#tank-sym" x="302" y="311"/>
 
@@ -710,8 +712,8 @@
         <polyline points="204,295 204,282 468,282" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linejoin="round"/>
         <circle cx="468" cy="282" r="3" fill="#ef4444"/>
 
-        <!-- Ohut punainen pääpainelinja A1:stä vastaventtiilin kautta 3/3-venttiilille -->
-        <polyline points="442,322 355,322 355,332" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- Ohut punainen pääpainelinja A1:stä keskimmäisen kopin oikeaan ylä-T-merkkiin (x=321) -->
+        <polyline points="442,322 321,322 321,332" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-linejoin="round"/>
 
         <g id="svg_spool_front" transform="translate(255, 332)">
           <rect x="0" y="0" width="114" height="30" fill="#1e293b" stroke="#f8fafc" stroke-width="1.6"/>
@@ -769,7 +771,7 @@
         <rect x="831" y="300" width="6" height="92" fill="#94a3b8" stroke="#020617" stroke-width="1"/>
         <line x1="805" y1="346" x2="831" y2="346" stroke="#cbd5e1" stroke-width="1.8"/>
 
-        <!-- Tankkisymboli vapaasti keskimmäisen ruudun yläpuolella -->
+        <!-- Tankkisymboli vapaasti keskimmäisen kopin oikean ylä-T:n kohdalla -->
         <line x1="758" y1="332" x2="758" y2="314" stroke="#94a3b8" stroke-width="1.4"/>
         <use href="#tank-sym" x="758" y="311"/>
 
@@ -777,8 +779,8 @@
         <polyline points="856,295 856,282 592,282" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linejoin="round"/>
         <circle cx="592" cy="282" r="3" fill="#ef4444"/>
 
-        <!-- Ohut punainen pääpainelinja A2:sta vastaventtiilin kautta 3/3-venttiilille -->
-        <polyline points="618,322 705,322 705,332" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-linejoin="round"/>
+        <!-- Ohut punainen pääpainelinja A2:sta keskimmäisen kopin vasempaan ylä-T-merkkiin (x=739) -->
+        <polyline points="618,322 739,322 739,332" fill="none" stroke="#ef4444" stroke-width="1.6" stroke-linejoin="round"/>
 
         <g id="svg_spool_rear" transform="translate(691, 332)">
           <rect x="0" y="0" width="114" height="30" fill="#1e293b" stroke="#f8fafc" stroke-width="1.6"/>
@@ -818,13 +820,13 @@
         <!-- PÄÄPUMPUT P1 & P2 (yhtenäinen suora vinolevy- / kytkentäviiva servomännän tapista keskipisteen läpi) -->
         <circle cx="468" cy="485" r="30" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
         <use href="#tri-up" x="468" y="463"/>
-        <text id="svg_txt_q1" x="468" y="531" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="middle">P1: 151 l/m</text>
+        <text id="svg_txt_q1" x="458" y="532" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="end">P1: 151 l/m</text>
         <line id="svg_swash_p1" x1="357" y1="408" x2="501.3" y2="508.1" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
         <circle id="svg_pin_p1" cx="357" cy="408" r="3.5" fill="#38bdf8"/>
 
         <circle cx="592" cy="485" r="30" fill="#1e293b" stroke="#fb923c" stroke-width="2.2"/>
         <use href="#tri-up" x="592" y="463"/>
-        <text id="svg_txt_q2" x="592" y="531" fill="#fb923c" font-size="11" font-weight="bold" text-anchor="middle">P2: 151 l/m</text>
+        <text id="svg_txt_q2" x="602" y="532" fill="#fb923c" font-size="11" font-weight="bold" text-anchor="start">P2: 151 l/m</text>
         <line id="svg_swash_p2" x1="703" y1="408" x2="558.7" y2="508.1" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round"/>
         <circle id="svg_pin_p2" cx="703" cy="408" r="3.5" fill="#fb923c"/>
 
@@ -836,9 +838,8 @@
         <use href="#tank-sym" x="365" y="624"/>
         <text x="355" y="542" fill="#f8fafc" font-size="14" font-weight="bold" text-anchor="end">B1</text>
 
-        <line x1="530" y1="455" x2="530" y2="635" stroke="#94a3b8" stroke-width="1.6"/>
         <line x1="520" y1="455" x2="540" y2="455" stroke="#94a3b8" stroke-width="2"/>
-        <polyline points="530,588 612,588 612,622" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
+        <polyline points="530,455 530,588 612,588 612,622" fill="none" stroke="#94a3b8" stroke-width="1.6"/>
         <use href="#tank-sym" x="612" y="624"/>
         <text x="622" y="593" fill="#f8fafc" font-size="14" font-weight="bold">Dr1</text>
       </svg>
