@@ -46,14 +46,14 @@
     font-size: 0.8rem;
     font-weight: 600;
   }
-  .lang-switch {
+  .tier-switch, .lang-switch {
     display: inline-flex;
     background: #020617;
     border: 1px solid var(--border);
     border-radius: 6px;
     overflow: hidden;
   }
-  .lang-switch button {
+  .tier-switch a, .tier-switch button, .lang-switch button {
     background: transparent;
     color: var(--muted);
     border: none;
@@ -61,7 +61,19 @@
     font-size: 0.8rem;
     font-weight: 700;
     cursor: pointer;
+    text-decoration: none;
     transition: all 0.15s;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .tier-switch .active {
+    background: var(--ok);
+    color: #020617;
+  }
+  .tier-switch .next-tier:hover {
+    background: rgba(56, 189, 248, 0.18);
+    color: var(--accent);
   }
   .lang-switch button.active {
     background: var(--accent);
@@ -147,6 +159,10 @@
     font-weight: 700;
     cursor: pointer;
     font-size: 0.85rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     transition: opacity 0.2s;
   }
   .btn:hover { opacity: 0.9; }
@@ -291,6 +307,28 @@
     color: #e2e8f0;
   }
 
+  .modal-backdrop {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.78);
+    z-index: 1000;
+    align-items: center;
+    justify-content: center;
+    padding: 16px;
+  }
+  .modal-backdrop.open { display: flex; }
+  .modal-card {
+    width: 100%;
+    max-width: 560px;
+    background: var(--panel);
+    border: 1px solid var(--accent);
+    border-radius: 12px;
+    padding: 20px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
+  }
+  .modal-card h3 { margin: 0 0 8px; color: var(--accent); font-size: 1.15rem; }
+
   .site-footer {
     text-align: center;
     padding: 16px 20px 24px;
@@ -303,7 +341,7 @@
 
   @media print {
     body { background: #ffffff !important; color: #000000 !important; }
-    header, nav.tabs, .no-print { display: none !important; }
+    header, nav.tabs, .no-print, .modal-backdrop { display: none !important; }
     .tab-content { display: none !important; }
     #tab5 { display: block !important; }
     .card { background: #ffffff !important; border: 1px solid #000 !important; color: #000 !important; box-shadow: none !important; }
@@ -326,8 +364,12 @@
     <h1 data-i18n="app_title">KAKSOISPUMPUN P1 &amp; P2 SÄÄTÖ &amp; VIANHAKU — TASO 1</h1>
     <p data-i18n="app_subtitle">Perussäädöt: Esiohjaus (Ruuvi 1 / a3) • NFC-taite (Ruuvi 3 / Pi1–Pi2) • Vakioteho (Ruuvi 4) &amp; EPPR (Psv / a4)</p>
   </div>
-  <div style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
+  <div class="no-print" style="display:flex; gap:10px; align-items:center; flex-wrap:wrap;">
     <span class="badge" id="globalPokayokeStatus">Pokayoke: Esitarkastus kesken</span>
+    <div class="tier-switch" role="group" aria-label="Level switch">
+      <span class="active" data-i18n="tier_1">Taso 1</span>
+      <button class="next-tier" onclick="goToTier2()" data-i18n="tier_2_btn">Taso 2 →</button>
+    </div>
     <div class="lang-switch" role="group" aria-label="Language switch">
       <button id="btn_lang_fi" class="active" onclick="setLang('fi')">FI</button>
       <button id="btn_lang_en" onclick="setLang('en')">EN</button>
@@ -817,7 +859,7 @@
         <text x="320" y="481" fill="#f59e0b" font-size="11" font-weight="bold" text-anchor="middle">DIESEL</text>
         <text id="svg_txt_rpm" x="320" y="498" fill="#4ade80" font-size="11.5" font-weight="bold" text-anchor="middle">1900 rpm</text>
 
-        <!-- PÄÄPUMPUT P1 & P2 (yhtenäinen suora vinolevy- / kytkentäviiva servomännän tapista keskipisteen läpi) -->
+        <!-- PÄÄPUMPUT P1 & P2 -->
         <circle cx="468" cy="485" r="30" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
         <use href="#tri-up" x="468" y="463"/>
         <text id="svg_txt_q1" x="458" y="532" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="end">P1: 153 l/m</text>
@@ -980,7 +1022,10 @@
     <div class="card">
       <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
         <h2 style="border:none; margin:0;" data-i18n="t5_h2">Vaihe 5: Digitaalinen 0-virhepöytäkirja — Taso 1</h2>
-        <button class="btn no-print" data-i18n="btn_print" onclick="window.print()">Tulosta / Tallenna PDF</button>
+        <div class="no-print" style="display:flex; gap:8px; flex-wrap:wrap;">
+          <button class="btn btn-secondary" data-i18n="btn_print" onclick="window.print()">Tulosta / Tallenna PDF</button>
+          <button class="btn btn-ok" data-i18n="btn_next_tier" onclick="goToTier2()">Siirry Tasolle 2 →</button>
+        </div>
       </div>
       <p style="font-size:0.88rem; color:var(--muted);" data-i18n="t5_intro">Syötä perussäädön jälkeiset lopputarkastusarvot. Kun kaikki 6 kohtaa ovat vihreällä, hyväksyntädiplomi aukeaa automaattisesti alle.</p>
 
@@ -1054,10 +1099,32 @@
         <h3 data-i18n="dip_title">0-VIRHEHYVÄKSYNTÄDIPLOMI — TASO 1</h3>
         <p id="dipBody" class="diploma-meta"></p>
         <p id="dipDate" style="margin:10px 0 0; font-size:0.82rem; color:var(--muted);"></p>
+        <div class="no-print" style="margin-top:14px;">
+          <button class="btn btn-ok" data-i18n="btn_next_tier" onclick="goToTier2()">Siirry Tasolle 2 →</button>
+        </div>
       </div>
     </div>
   </section>
 </main>
+
+<!-- TASO 2 -SIIRTYMÄ / VARAMODUULI -->
+<div id="tier2Modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="tier2ModalTitle">
+  <div class="modal-card">
+    <h3 id="tier2ModalTitle" data-i18n="t2m_title">Siirtyminen Tasolle 2 (Jatkosäädöt &amp; Monivikadiagnostiikka)</h3>
+    <p style="font-size:0.9rem; color:#e2e8f0; margin:0 0 10px;" data-i18n="t2m_body">
+      Taso 2 avataan tiedostosta <code>taso2.html</code>. Jos tiedostoa ei ole vielä julkaistu tähän kansioon, tässä on Tason 2 sisältörunko:
+    </p>
+    <ul style="font-size:0.88rem; color:#cbd5e1; margin:0 0 14px; padding-left:18px;">
+      <li data-i18n="t2m_li1">Ristiinohjauksen (cross-sensing) kuormitusdynamiikka ja tehorajan hienosäätö.</li>
+      <li data-i18n="t2m_li2">EPPR-virta–paine-käyrän kalibrointi ja viiveiden arviointi.</li>
+      <li data-i18n="t2m_li3">Samanaikaiset moniviat (esim. matala a3 + NFC-epätasapaino).</li>
+    </ul>
+    <div style="display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+      <button class="btn btn-secondary" onclick="closeTier2Modal()" data-i18n="t2m_close">Sulje</button>
+      <a class="btn" id="tier2DirectLink" href="./taso2.html" data-i18n="t2m_open">Avaa taso2.html</a>
+    </div>
+  </div>
+</div>
 
 <footer class="site-footer">
   © 2026 Teemu Pisto – Alkuperäinen julkaisu:
@@ -1066,6 +1133,7 @@
 </footer>
 
 <script>
+const TIER2_URL = './taso2.html';
 let currentLang = 'fi';
 let activeCircuit = 'all';
 
@@ -1074,6 +1142,16 @@ const I18N = {
     page_title: 'Kaksoispumpun P1 & P2 Säätö & Vianhaku — Taso 1 (Perussäädöt)',
     app_title: 'KAKSOISPUMPUN P1 &amp; P2 SÄÄTÖ &amp; VIANHAKU — TASO 1',
     app_subtitle: 'Perussäädöt: Esiohjaus (Ruuvi 1 / a3) • NFC-taite (Ruuvi 3 / Pi1–Pi2) • Vakioteho (Ruuvi 4) &amp; EPPR (Psv / a4)',
+    tier_1: 'Taso 1',
+    tier_2_btn: 'Taso 2 →',
+    btn_next_tier: 'Siirry Tasolle 2 →',
+    t2m_title: 'Siirtyminen Tasolle 2 (Jatkosäädöt &amp; Monivikadiagnostiikka)',
+    t2m_body: 'Taso 2 avataan tiedostosta <code>taso2.html</code>. Jos tiedostoa ei ole vielä julkaistu tähän kansioon, tässä on Tason 2 sisältörunko:',
+    t2m_li1: 'Ristiinohjauksen (cross-sensing) kuormitusdynamiikka ja tehorajan hienosäätö.',
+    t2m_li2: 'EPPR-virta–paine-käyrän kalibrointi ja viiveiden arviointi.',
+    t2m_li3: 'Samanaikaiset moniviat (esim. matala a3 + NFC-epätasapaino).',
+    t2m_close: 'Sulje',
+    t2m_open: 'Avaa taso2.html',
     tab1_btn: '1. Pokayoke &amp; Esiehdot',
     tab2_btn: '2. Mittausnipat &amp; Turva',
     tab3_btn: '3. Hydrauliikkakaavio &amp; Säätöruuvit',
@@ -1129,6 +1207,16 @@ const I18N = {
     page_title: 'Dual-Pump P1 & P2 Tuning & Troubleshooting — Level 1',
     app_title: 'DUAL-PUMP P1 &amp; P2 TUNING &amp; TROUBLESHOOTING — LEVEL 1',
     app_subtitle: 'Baseline Tuning: Pilot (Screw 1 / a3) • NFC Knee (Screw 3 / Pi1–Pi2) • Constant Power (Screw 4) &amp; EPPR (Psv / a4)',
+    tier_1: 'Level 1',
+    tier_2_btn: 'Level 2 →',
+    btn_next_tier: 'Go to Level 2 →',
+    t2m_title: 'Transition to Level 2 (Fine Tuning &amp; Multi-Fault Diagnostics)',
+    t2m_body: 'Level 2 loads from <code>taso2.html</code>. If that file is not published in this folder yet, here is the Level 2 outline:',
+    t2m_li1: 'Cross-sensing load dynamics and power-limit fine tuning.',
+    t2m_li2: 'EPPR current-to-pressure calibration and response lag analysis.',
+    t2m_li3: 'Combined multi-fault scenarios (e.g. low a3 + NFC imbalance).',
+    t2m_close: 'Close',
+    t2m_open: 'Open taso2.html',
     tab1_btn: '1. Pokayoke &amp; Preconditions',
     tab2_btn: '2. Test Ports &amp; Safety',
     tab3_btn: '3. Hydraulic Schematic &amp; Screws',
@@ -1185,6 +1273,31 @@ const I18N = {
 function t(key) {
   return (I18N[currentLang] && I18N[currentLang][key]) || I18N.fi[key] || key;
 }
+
+async function goToTier2() {
+  const target = `${TIER2_URL}?lang=${encodeURIComponent(currentLang)}`;
+  document.getElementById('tier2DirectLink').href = target;
+  if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+    try {
+      const resp = await fetch(TIER2_URL, { method: 'HEAD', cache: 'no-store' });
+      if (resp.ok) {
+        window.location.href = target;
+        return;
+      }
+    } catch (_) {
+      // Näytetään varamoduuli, jos taso2.html ei ole vielä saatavilla.
+    }
+  }
+  document.getElementById('tier2Modal').classList.add('open');
+}
+
+function closeTier2Modal() {
+  document.getElementById('tier2Modal').classList.remove('open');
+}
+
+document.getElementById('tier2Modal').addEventListener('click', (e) => {
+  if (e.target.id === 'tier2Modal') closeTier2Modal();
+});
 
 function showPartInfo(part) {
   const map = { rv: 'info_rv', screw1: 'info_screw1', screw3: 'info_screw3', screw4: 'info_screw4' };
@@ -1433,6 +1546,7 @@ function swLoop() {
 }
 
 document.addEventListener('keydown', (e) => {
+  if (e.code === 'Escape') closeTier2Modal();
   if (e.code === 'Space' && document.getElementById('tab4').classList.contains('active')) {
     if (document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'SELECT') {
       e.preventDefault();
@@ -1839,7 +1953,9 @@ function highlightSchematic(circuit) {
 
 window.addEventListener('DOMContentLoaded', () => {
   strokeProgress = 0.0;
-  setLang('fi');
+  const params = new URLSearchParams(window.location.search);
+  const initialLang = params.get('lang') === 'en' ? 'en' : 'fi';
+  setLang(initialLang);
 });
 </script>
 </body>
