@@ -820,13 +820,13 @@
         <!-- PÄÄPUMPUT P1 & P2 (yhtenäinen suora vinolevy- / kytkentäviiva servomännän tapista keskipisteen läpi) -->
         <circle cx="468" cy="485" r="30" fill="#1e293b" stroke="#38bdf8" stroke-width="2.2"/>
         <use href="#tri-up" x="468" y="463"/>
-        <text id="svg_txt_q1" x="458" y="532" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="end">P1: 151 l/m</text>
+        <text id="svg_txt_q1" x="458" y="532" fill="#38bdf8" font-size="11" font-weight="bold" text-anchor="end">P1: 153 l/m</text>
         <line id="svg_swash_p1" x1="357" y1="408" x2="501.3" y2="508.1" stroke="#38bdf8" stroke-width="2.6" stroke-linecap="round"/>
         <circle id="svg_pin_p1" cx="357" cy="408" r="3.5" fill="#38bdf8"/>
 
         <circle cx="592" cy="485" r="30" fill="#1e293b" stroke="#fb923c" stroke-width="2.2"/>
         <use href="#tri-up" x="592" y="463"/>
-        <text id="svg_txt_q2" x="602" y="532" fill="#fb923c" font-size="11" font-weight="bold" text-anchor="start">P2: 151 l/m</text>
+        <text id="svg_txt_q2" x="602" y="532" fill="#fb923c" font-size="11" font-weight="bold" text-anchor="start">P2: 153 l/m</text>
         <line id="svg_swash_p2" x1="703" y1="408" x2="558.7" y2="508.1" stroke="#fb923c" stroke-width="2.6" stroke-linecap="round"/>
         <circle id="svg_pin_p2" cx="703" cy="408" r="3.5" fill="#fb923c"/>
 
@@ -855,7 +855,7 @@
         </div>
         <div class="ok-box" style="margin:0;">
           <strong data-i18n="t3_tip_title">Perussäädön vinkki:</strong>
-          <p style="margin:6px 0 0; font-size:0.86rem;" data-i18n="t3_tip_body">Kokeile Välilehdellä 4 eri perusskenaarioita (matala esiohjaus, NFC-epätasapaino tai EPPR jumissa) ja seuraa vinolevyjen kiertoa sekä luistien liikettä kaaviossa.</p>
+          <p style="margin:6px 0 0; font-size:0.86rem;" data-i18n="t3_tip_body">Kokeile Välilehdellä 4 eri vikatilanteita (matala vakioteho, NFC-kara jumissa, EPPR jumissa tai matala esiohjaus) ja seuraa vinolevyjen kiertoa sekä luistien liikettä kaaviossa.</p>
         </div>
       </div>
     </div>
@@ -864,21 +864,22 @@
   <!-- VÄLILEHTI 4: P1 & P2 SIMULAATTORI & SEKUNTIKELLO -->
   <section id="tab4" class="tab-content">
     <div class="card no-print">
-      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; border-bottom:1px solid var(--border); padding-bottom:8px; margin-bottom:12px;">
-        <h2 style="border:none; margin:0; padding:0;" data-i18n="t4_h2">Vaihe 4: P1 &amp; P2 Perussäätösimulaattori</h2>
+      <div style="border-bottom:1px solid var(--border); padding-bottom:10px; margin-bottom:12px;">
+        <h2 style="border:none; margin:0 0 8px; padding:0;" data-i18n="t4_h2">Vaihe 4: P1 &amp; P2 Kaksoispumpun vianhaku- ja säätösimulaattori</h2>
         <div style="display:flex; gap:6px; flex-wrap:wrap;">
-          <button class="btn btn-ok" data-i18n="sc_norm" onclick="loadScenario('normal')">Normaali (Tehdas)</button>
-          <button class="btn btn-warn" data-i18n="sc_f1" onclick="loadScenario('fault_pilot')">Vika 1: Matala esiohjaus (28 bar)</button>
-          <button class="btn btn-secondary" data-i18n="sc_f2" onclick="loadScenario('fault_nfc_high')">Vika 2: P1 NFC-taite korkealla</button>
+          <button class="btn btn-ok" data-i18n="sc_norm" onclick="loadScenario('normal')">Normaali (Tehdasasetus)</button>
+          <button class="btn btn-warn" data-i18n="sc_f1" onclick="loadScenario('fault_p1_power')">Vika 1: P1 vakioteho matala</button>
+          <button class="btn btn-warn" data-i18n="sc_f2" onclick="loadScenario('fault_p2_nfc')">Vika 2: P2 NFC-kara jumissa</button>
           <button class="btn btn-danger" data-i18n="sc_f3" onclick="loadScenario('fault_eppr')">Vika 3: EPPR jumissa (580 mA)</button>
+          <button class="btn btn-warn" data-i18n="sc_f4" onclick="loadScenario('fault_pilot')">Vika 4: Esiohjauspaine matala (28 bar)</button>
         </div>
       </div>
 
       <div class="grid-2">
         <!-- VASEN SARAKE -->
         <div style="background:#0f172a; padding:14px; border-radius:8px; border:1px solid #334155;">
-          <h3 style="margin-top:0;" data-i18n="t4_common_h3">Yhteiset ohjausparametrit</h3>
-          <div class="grid-2" style="gap:8px;">
+          <h3 style="margin-top:0;" data-i18n="t4_common_h3">Yhteiset ohjausparametrit (Esiohjaus &amp; EPPR)</h3>
+          <div class="grid-3" style="gap:8px; margin-bottom:8px;">
             <div class="slider-row">
               <label><span data-i18n="sl_lever">Ohjausvipu</span><span id="lbl_lever">100 %</span></label>
               <input type="range" id="in_lever" min="0" max="100" value="100" oninput="updateSim()">
@@ -887,8 +888,8 @@
               <label><span data-i18n="sl_eppr">EPPR Psv</span><span id="lbl_eppr">220 mA</span></label>
               <input type="range" id="in_eppr" min="150" max="600" value="220" oninput="updateSim()">
             </div>
-            <div class="slider-row" style="grid-column: span 2;">
-              <label><span data-i18n="sl_pilot">Esiohjaus a3 (Ruuvi 1)</span><span id="lbl_pilot">40 bar</span></label>
+            <div class="slider-row">
+              <label><span data-i18n="sl_pilot">Esiohjaus a3</span><span id="lbl_pilot">40 bar</span></label>
               <input type="range" id="in_pilot" min="20" max="48" value="40" oninput="updateSim()">
             </div>
           </div>
@@ -901,7 +902,7 @@
                 <input type="range" id="in_load1" min="30" max="350" value="165" oninput="updateSim()">
               </div>
               <div class="slider-row">
-                <label><span data-i18n="sl_pow1">Vakioteho (Ruuvi 4)</span><span id="lbl_pow1">100 % (0,0 mm)</span></label>
+                <label><span data-i18n="sl_pow1">Vakioteho (Ruuvi 4)</span><span id="lbl_pow1">100 % (+0,0 mm)</span></label>
                 <input type="range" id="in_pow1" min="60" max="140" value="100" oninput="updateSim()">
               </div>
               <div class="slider-row" style="margin-bottom:0;">
@@ -917,7 +918,7 @@
                 <input type="range" id="in_load2" min="30" max="350" value="165" oninput="updateSim()">
               </div>
               <div class="slider-row">
-                <label><span data-i18n="sl_pow2">Vakioteho (Ruuvi 4)</span><span id="lbl_pow2">100 % (0,0 mm)</span></label>
+                <label><span data-i18n="sl_pow2">Vakioteho (Ruuvi 4)</span><span id="lbl_pow2">100 % (+0,0 mm)</span></label>
                 <input type="range" id="in_pow2" min="60" max="140" value="100" oninput="updateSim()">
               </div>
               <div class="slider-row" style="margin-bottom:0;">
@@ -951,7 +952,8 @@
               </div>
             </div>
             <div style="font-size:0.78rem; color:var(--muted); margin-top:6px;" data-i18n="sw_hint">
-              Pikanäppäin: <strong>Välilyönti (Space)</strong> käynnistää ja pysäyttää kellon (sekä kaivinkoneen liikkeen).
+              Pikanäppäin: <strong>Välilyönti (Space)</strong> käynnistää ja pysäyttää kellon (sekä kaivinkoneen liikkeen).<br>
+              Keskiasennossa (0 %) a1/a2 näyttää vapaakierron vastapaineen (~15 bar).
             </div>
           </div>
         </div>
@@ -960,10 +962,10 @@
         <div>
           <div class="kpi-grid">
             <div class="kpi"><div class="val" id="kpi_p12">165 / 165 b</div><div class="lbl" data-i18n="kpi_p12_lbl">Paine a1 / a2</div></div>
-            <div class="kpi"><div class="val" id="kpi_q12">151 / 151 l/m</div><div class="lbl" data-i18n="kpi_q12_lbl">Tuotto Q1 / Q2</div></div>
-            <div class="kpi"><div class="val" id="kpi_a3" style="color:#4ade80;">40,0 bar</div><div class="lbl" data-i18n="kpi_a3_lbl">Esiohjaus a3</div></div>
-            <div class="kpi"><div class="val" id="kpi_t_boom1">4,60 s</div><div class="lbl" data-i18n="kpi_tb1_lbl">Nostopuomi P1</div></div>
-            <div class="kpi"><div class="val" id="kpi_t_stick">3,74 s</div><div class="lbl" data-i18n="kpi_ts_lbl">Kaivuuvarsi P1+P2</div></div>
+            <div class="kpi"><div class="val" id="kpi_q12">153 / 153 l/m</div><div class="lbl" data-i18n="kpi_q12_lbl">Tuotto Q1 / Q2</div></div>
+            <div class="kpi"><div class="val" id="kpi_t_boom1">4,54 s</div><div class="lbl" data-i18n="kpi_tb1_lbl">Nostopuomi P1</div></div>
+            <div class="kpi"><div class="val" id="kpi_t_stick2">5,33 s</div><div class="lbl" data-i18n="kpi_ts2_lbl">Kaivuuvarsi P2</div></div>
+            <div class="kpi"><div class="val" id="kpi_t_stick">3,69 s</div><div class="lbl" data-i18n="kpi_ts_lbl">Kaivuuvarsi P1 + P2</div></div>
           </div>
 
           <canvas id="pqCanvas" width="560" height="215" style="margin-bottom:10px;"></canvas>
@@ -1077,6 +1079,21 @@ const I18N = {
     tab3_btn: '3. Hydrauliikkakaavio &amp; Säätöruuvit',
     tab4_btn: '4. P1 &amp; P2 Simulaattori &amp; Kello',
     tab5_btn: '5. 0-virhepöytäkirja',
+    t4_h2: 'Vaihe 4: P1 &amp; P2 Kaksoispumpun vianhaku- ja säätösimulaattori',
+    sc_norm: 'Normaali (Tehdasasetus)',
+    sc_f1: 'Vika 1: P1 vakioteho matala',
+    sc_f2: 'Vika 2: P2 NFC-kara jumissa',
+    sc_f3: 'Vika 3: EPPR jumissa (580 mA)',
+    sc_f4: 'Vika 4: Esiohjauspaine matala (28 bar)',
+    t4_common_h3: 'Yhteiset ohjausparametrit (Esiohjaus &amp; EPPR)',
+    sl_lever: 'Ohjausvipu',
+    sl_eppr: 'EPPR Psv',
+    sl_pilot: 'Esiohjaus a3',
+    kpi_p12_lbl: 'Paine a1 / a2',
+    kpi_q12_lbl: 'Tuotto Q1 / Q2',
+    kpi_tb1_lbl: 'Nostopuomi P1',
+    kpi_ts2_lbl: 'Kaivuuvarsi P2',
+    kpi_ts_lbl: 'Kaivuuvarsi P1 + P2',
     pk_badge_wait: 'Pokayoke: {done}/4 valmis',
     pk_badge_ok: 'Pokayoke: VALMIS (4/4)',
     pk_fb_wait: 'Suoritettu {done}/4 esitarkastusta. Kaikki 4 kohtaa vaaditaan ennen mittausta.',
@@ -1096,7 +1113,7 @@ const I18N = {
     info_screw1: '<strong>Ruuvi 1 (Esiohjauspaine a3):</strong> Säädetään ensimmäisenä arvoon <strong>40,0 ± 1,0 bar</strong>. Liian matala esiohjauspaine häiritsee koko kaksoispumpun säätöä.',
     info_screw3: '<strong>Ruuvi 3 (NFC-säätö, Pi1 / Pi2):</strong> Asettaa kynnyspaineen, jossa pumppu lähtee nousemaan minimituotolta (40 l/min).',
     info_screw4: '<strong>Ruuvi 4a / 4b (Vakioteho, Cross-sensing):</strong> Säätää jousien esijännitystä (ulko-/sisäruuvi) ja määrää P-Q -käyrän taitekohdan.',
-    sw_hint: 'Pikanäppäin: <strong>Välilyönti (Space)</strong> käynnistää ja pysäyttää kellon (sekä kaivinkoneen liikkeen).',
+    sw_hint: 'Pikanäppäin: <strong>Välilyönti (Space)</strong> käynnistää ja pysäyttää kellon (sekä kaivinkoneen liikkeen).<br>Keskiasennossa (0 %) a1/a2 näyttää vapaakierron vastapaineen (~15 bar).',
     btn_sw_start: 'Käynnistä kello',
     btn_sw_stop: 'Pysäytä kello',
     ev_open: 'Avoin',
@@ -1117,6 +1134,21 @@ const I18N = {
     tab3_btn: '3. Hydraulic Schematic &amp; Screws',
     tab4_btn: '4. P1 &amp; P2 Simulator &amp; Watch',
     tab5_btn: '5. Zero-Defect Protocol',
+    t4_h2: 'Step 4: P1 &amp; P2 Dual-Pump Troubleshooting &amp; Tuning Simulator',
+    sc_norm: 'Normal (Factory)',
+    sc_f1: 'Fault 1: P1 power low',
+    sc_f2: 'Fault 2: P2 NFC spool stuck',
+    sc_f3: 'Fault 3: EPPR stuck (580 mA)',
+    sc_f4: 'Fault 4: Pilot pressure low (28 bar)',
+    t4_common_h3: 'Common Control Parameters (Pilot &amp; EPPR)',
+    sl_lever: 'Joystick',
+    sl_eppr: 'EPPR Psv',
+    sl_pilot: 'Pilot a3',
+    kpi_p12_lbl: 'Pressure a1 / a2',
+    kpi_q12_lbl: 'Flow Q1 / Q2',
+    kpi_tb1_lbl: 'Boom P1',
+    kpi_ts2_lbl: 'Stick P2',
+    kpi_ts_lbl: 'Stick P1 + P2',
     pk_badge_wait: 'Pokayoke: {done}/4 ready',
     pk_badge_ok: 'Pokayoke: READY (4/4)',
     pk_fb_wait: 'Completed {done}/4 pre-checks. All 4 items required before testing.',
@@ -1136,7 +1168,7 @@ const I18N = {
     info_screw1: '<strong>Screw 1 (Pilot Pressure a3):</strong> Adjust first to <strong>40.0 ± 1.0 bar</strong>. Low pilot pressure disrupts all downstream signals.',
     info_screw3: '<strong>Screw 3 (NFC Control, Pi1 / Pi2):</strong> Sets the threshold where pump strokes up from minimum flow (40 l/min).',
     info_screw4: '<strong>Screw 4a / 4b (Constant Power):</strong> Adjusts outer/inner spring preload and sets the P-Q curve knee point.',
-    sw_hint: 'Shortcut: <strong>Spacebar</strong> starts and stops the stopwatch (and excavator motion).',
+    sw_hint: 'Shortcut: <strong>Spacebar</strong> starts and stops the stopwatch (and excavator motion).<br>At neutral (0%), a1/a2 displays free-circulation backpressure (~15 bar).',
     btn_sw_start: 'Start Watch',
     btn_sw_stop: 'Stop Watch',
     ev_open: 'Open',
@@ -1290,13 +1322,15 @@ function loadScenario(type) {
   document.getElementById('in_pow2').value = 100;
   document.getElementById('in_nfc2').value = 10.0;
 
-  if (type === 'fault_pilot') {
-    document.getElementById('in_pilot').value = 28;
-  } else if (type === 'fault_nfc_high') {
-    document.getElementById('in_lever').value = 25;
-    document.getElementById('in_nfc1').value = 16.5;
+  if (type === 'fault_p1_power') {
+    document.getElementById('in_pow1').value = 72;
+  } else if (type === 'fault_p2_nfc') {
+    document.getElementById('in_lever').value = 35;
+    document.getElementById('in_nfc2').value = 16.5;
   } else if (type === 'fault_eppr') {
     document.getElementById('in_eppr').value = 580;
+  } else if (type === 'fault_pilot') {
+    document.getElementById('in_pilot').value = 28;
   }
   resetStopwatch();
   updateSim();
@@ -1333,7 +1367,7 @@ function fmtNum(val, dec) {
 }
 
 let strokeProgress = 0.0;
-let timeBoomP1 = 4.60, timeStickP2 = 5.40, timeStickBoth = 3.74, timeTrackP1 = 5.20, timeTrackP2 = 5.20;
+let timeBoomP1 = 4.54, timeStickP2 = 5.33, timeStickBoth = 3.69, timeTrackP1 = 5.20, timeTrackP2 = 5.20;
 let swRunning = false, swStartTs = 0, swElapsedSec = 0, swRafId = null, autoMode = false;
 
 function getActiveTargetCycleTime() {
@@ -1440,25 +1474,26 @@ function updateSim() {
 
   document.getElementById('kpi_p12').textContent = `${Math.round(r1.actP)} / ${Math.round(r2.actP)} b`;
   document.getElementById('kpi_q12').textContent = `${Math.round(r1.q)} / ${Math.round(r2.q)} l/m`;
-  const a3El = document.getElementById('kpi_a3');
-  a3El.textContent = fmtNum(pilotBar, 1) + ' bar';
-  a3El.style.color = (pilotBar < 38 || pilotBar > 42) ? '#f59e0b' : '#4ade80';
   document.getElementById('kpi_t_boom1').textContent = fmtNum(timeBoomP1, 2) + ' s';
+  document.getElementById('kpi_t_stick2').textContent = fmtNum(timeStickP2, 2) + ' s';
   document.getElementById('kpi_t_stick').textContent = fmtNum(timeStickBoth, 2) + ' s';
 
   const banner = document.getElementById('faultBanner');
   if (pilotBar < 35) {
     banner.className = 'pokayoke-box';
-    banner.innerHTML = `<strong>Aktiivinen vika 1:</strong> Esiohjauspaine a3 on liian matala (<strong>${fmtNum(pilotBar, 1)} bar</strong>, ohje 40,0 bar).`;
-  } else if (Math.abs(n1 - n2) >= 4.0) {
-    banner.className = 'pokayoke-box';
-    banner.innerHTML = `<strong>Aktiivinen vika 2:</strong> P1 ja P2 NFC-taitekohdat eroavat merkittävästi (${fmtNum(n1, 1)} vs. ${fmtNum(n2, 1)} bar).`;
+    banner.innerHTML = `<strong>Aktiivinen vika 4:</strong> Esiohjauspaine a3 on liian matala (<strong>${fmtNum(pilotBar, 1)} bar</strong>, ohje 40,0 bar).`;
   } else if (epprMa >= 450) {
     banner.className = 'danger-box';
     banner.innerHTML = `<strong>Aktiivinen vika 3:</strong> EPPR-ohjausvirta on jumissa korkealla (<strong>${Math.round(epprMa)} mA</strong>). Ohjauspaine a4 rajoittaa molempien pumppujen tuottoa.`;
+  } else if (Math.abs(n1 - n2) >= 4.0) {
+    banner.className = 'pokayoke-box';
+    banner.innerHTML = `<strong>Aktiivinen vika 2:</strong> P1 ja P2 NFC-taitekohdat eroavat merkittävästi (${fmtNum(n1, 1)} vs. ${fmtNum(n2, 1)} bar).`;
+  } else if (p1s < 85) {
+    banner.className = 'pokayoke-box';
+    banner.innerHTML = `<strong>Aktiivinen vika 1:</strong> P1 vakiotehoasetus on liian matala (<strong>${Math.round(p1s)} %</strong>). Nostopuomi hidastuu kuormituksessa.`;
   } else {
     banner.className = 'ok-box';
-    banner.innerHTML = `<strong>Tila:</strong> Normaali perustoiminta. Säädöt ovat tasapainossa.`;
+    banner.innerHTML = `<strong>Tila:</strong> Normaali toiminta. Ei aktiivisia vikoja.`;
   }
 
   drawPQCurve(r1, r2, lever, p1s, p2s, epprMa, pilotBar, n1, n2);
